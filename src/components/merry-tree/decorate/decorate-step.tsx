@@ -1,5 +1,6 @@
 "use client";
 
+import { jua, meongiB } from "@/src/app/fonts";
 import { OrnamentId } from "@/src/components/merry-tree/data/ornaments";
 import { SLOT_POSITIONS } from "@/src/components/merry-tree/data/slots";
 import DecorateDock from "@/src/components/merry-tree/decorate/decorate-dock";
@@ -23,6 +24,8 @@ interface DecorateStepProps {
   slots: TreeSlots;
   onChangeSlots: (slots: TreeSlots) => void;
   onComplete: () => void;
+  /** 꾸미기 완료 후 불 켜짐 연출 중 */
+  lit?: boolean;
 }
 
 /** ② 트리 꾸미기 */
@@ -30,6 +33,7 @@ export default function DecorateStep({
   slots,
   onChangeSlots,
   onComplete,
+  lit = false,
 }: DecorateStepProps) {
   // 시트가 닫히는 동안에도 내용이 유지되도록 고른 자리와 열림 여부를 따로 관리
   const [sheetSlotIndex, setSheetSlotIndex] = useState(0);
@@ -101,12 +105,13 @@ export default function DecorateStep({
           <em className="text-[#D2403A] not-italic">오너먼트</em>를 달아 주세요
         </h2>
 
-        <TreeStage priority className="mt-3.5 max-w-75">
+        <TreeStage lit={lit} priority className="mt-3.5 max-w-75">
           {slots.map((placed, idx) => (
             <OrnamentSlot
               key={idx}
               slotIndex={idx}
               placed={placed}
+              readonly={lit}
               onClick={() => handleOpenSheet(idx)}
             />
           ))}
@@ -122,10 +127,37 @@ export default function DecorateStep({
 
       <div className="min-h-4 flex-1" />
 
-      <DecorateDock
-        placed={getPlacedOrnaments(slots)}
-        onComplete={handleComplete}
-      />
+      <div className={lit ? "invisible w-full" : "w-full"}>
+        <DecorateDock
+          placed={getPlacedOrnaments(slots)}
+          onComplete={handleComplete}
+        />
+      </div>
+
+      {/* 불 켜짐 문구 (멍이체 B 에 한글 글리프가 없어 한글은 Jua 로 표시) */}
+      <div
+        aria-live="polite"
+        className={[
+          "pointer-events-none absolute inset-x-0 bottom-17.5 z-30 text-center transition-all duration-500",
+          lit ? "translate-y-0 opacity-100" : "translate-y-2.5 opacity-0",
+        ].join(" ")}
+      >
+        {lit && (
+          <>
+            <p
+              className="text-[24px] font-normal text-[#1F5A3D]"
+              style={{
+                fontFamily: `${meongiB.style.fontFamily}, ${jua.style.fontFamily}`,
+              }}
+            >
+              트리에 불이 켜졌어요 ✨
+            </p>
+            <p className="mt-1 text-[13px] text-[#806A5E]">
+              나의 트리를 확인하는 중…
+            </p>
+          </>
+        )}
+      </div>
 
       <WishToast open={toast.open} ornamentId={toast.id} />
 
