@@ -47,3 +47,10 @@ export function getGiftUrl(giftId: string) {
 
 /** 카카오톡 공유 카드 썸네일 */
 export const SHARE_THUMBNAIL_URL = `${SITE_URL}/merry-tree/share-thumbnail.png`;
+
+/**
+ * 카카오톡 공유 카드 썸네일 표시 비율
+ * - 화이트데이와 같은 375:242 (원본 이미지 1500×984)
+ * - 지정하지 않으면 카카오톡이 임의 비율로 잘라 보여 줄 수 있음
+ */
+export const SHARE_THUMBNAIL_SIZE = { width: 375, height: 242 };

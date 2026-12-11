@@ -9,6 +9,7 @@ import {
   getGiftUrl,
   saveGift,
   SENDER_MAX_LENGTH,
+  SHARE_THUMBNAIL_SIZE,
   SHARE_THUMBNAIL_URL,
 } from "@/src/components/merry-tree/gift";
 import MerryTreeButton from "@/src/components/merry-tree/merry-tree-button";
@@ -92,6 +93,8 @@ export default function GiftSheet({ open, slots, onClose }: GiftSheetProps) {
         title: "Merry Tree | 트리 선물이 도착했어요!",
         description: `${savedGift.sender}님이 크리스마스 트리를 보냈어요`,
         imageUrl: SHARE_THUMBNAIL_URL,
+        imageWidth: SHARE_THUMBNAIL_SIZE.width,
+        imageHeight: SHARE_THUMBNAIL_SIZE.height,
         link,
       },
       buttons: [{ title: "소원 열어 보기", link }],
