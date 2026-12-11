@@ -1,3 +1,5 @@
+import { createSeededRandom } from "@/src/components/merry-tree/seeded-random";
+
 /**
  * Merry Tree 공통 배경 장식
  * - 흐린 원(bokeh), 바닥 눈 언덕, 눈 내림
@@ -12,14 +14,6 @@ const BOKEH = [
 ];
 
 const SNOW_COUNT = 30;
-
-function createSeededRandom(seed: number) {
-  let value = seed;
-  return () => {
-    value = (value * 16807) % 2147483647;
-    return (value - 1) / 2147483646;
-  };
-}
 
 const SNOWFLAKES = (() => {
   const random = createSeededRandom(1225);
