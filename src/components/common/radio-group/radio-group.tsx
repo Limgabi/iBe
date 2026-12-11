@@ -44,6 +44,13 @@ const THEME = {
     selectedBg: "bg-[#D8EEFF]",
     selectedBorder: "border-[#4073F0]",
   },
+  "merry-tree": {
+    text: "text-[#D2403A]",
+    border: "border-[#EEDFCF]",
+    bg: "bg-[#FFF8EF]",
+    selectedBg: "bg-[#FFF5F2]",
+    selectedBorder: "border-[#D2403A]",
+  },
 } as const;
 
 export default function RadioGroup<

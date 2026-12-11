@@ -2,7 +2,12 @@
 
 import { createContext } from "react";
 
-export type ThemeType = "default" | "new-year" | "white-day" | "hello-pet";
+export type ThemeType =
+  | "default"
+  | "new-year"
+  | "white-day"
+  | "hello-pet"
+  | "merry-tree";
 
 export type ThemeContextValue = {
   theme: ThemeType;

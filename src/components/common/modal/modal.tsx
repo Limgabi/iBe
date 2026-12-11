@@ -36,6 +36,8 @@ export default function Modal({
         return "Sweet Letter";
       case "hello-pet":
         return "Hello Pet!";
+      case "merry-tree":
+        return "Merry Tree";
       default:
         return "iBe-Lucky";
     }

@@ -33,6 +33,7 @@ export default function Button({
         theme === "new-year" && "bg-[#EA706C]",
         theme === "white-day" && "bg-[#B5644E]",
         theme === "hello-pet" && "bg-[#4073F0]",
+        theme === "merry-tree" && "bg-[#D2403A]",
         className,
       ].join(" ")}
     >
