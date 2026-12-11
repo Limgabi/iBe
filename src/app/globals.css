@@ -105,6 +105,18 @@
       box-shadow: 0 0 0 7px rgba(210, 64, 58, 0.16);
     }
   }
+
+  /* 꾸미기 완료 컨페티 */
+  --animate-merry-confetti: merry-confetti 2.4s cubic-bezier(0.3, 0.6, 0.5, 1)
+    forwards;
+
+  /* 화면 높이와 상관없이 바닥 밖까지 떨어지도록 화면 높이 + 여유값만큼 이동 */
+  @keyframes merry-confetti {
+    to {
+      transform: translate(var(--dx), calc(100dvh + 48px))
+        rotate(var(--rotate));
+    }
+  }
 }
 
 @media (prefers-color-scheme: dark) {

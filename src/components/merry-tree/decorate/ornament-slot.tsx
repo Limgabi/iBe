@@ -10,6 +10,8 @@ interface OrnamentSlotProps {
   slotIndex: number;
   placed: PlacedOrnament | null;
   onClick: () => void;
+  /** 꾸미기 완료 후: 빈 자리는 숨기고 단 오너먼트는 누를 수 없음 */
+  readonly?: boolean;
 }
 
 /**
@@ -21,20 +23,24 @@ export default function OrnamentSlot({
   slotIndex,
   placed,
   onClick,
+  readonly = false,
 }: OrnamentSlotProps) {
   const { x, y } = SLOT_POSITIONS[slotIndex];
+
+  if (readonly && !placed) return null;
 
   return (
     <button
       type="button"
       onClick={onClick}
+      disabled={readonly}
       aria-label={
         placed
           ? `${ORNAMENTS[placed.id].name} 오너먼트 바꾸기`
           : "빈 자리에 오너먼트 달기"
       }
       className={[
-        "absolute flex aspect-square -translate-x-1/2 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full",
+        "absolute flex aspect-square -translate-x-1/2 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full disabled:cursor-default",
         placed
           ? "bg-transparent"
           : "animate-merry-slot-breathe bg-[radial-gradient(circle_at_35%_30%,rgba(255,255,255,0.55),rgba(255,255,255,0.18))] shadow-[inset_0_0_0_2px_rgba(255,241,201,0.85),0_4px_10px_rgba(0,0,0,0.12)]",
