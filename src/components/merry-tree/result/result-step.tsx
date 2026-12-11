@@ -2,6 +2,7 @@
 
 import MerryTreeButton from '@/src/components/merry-tree/merry-tree-button';
 import Pill from '@/src/components/merry-tree/pill';
+import GiftSheet from '@/src/components/merry-tree/result/gift-sheet';
 import ResultCard from '@/src/components/merry-tree/result/result-card';
 import { TreeSlots } from '@/src/components/merry-tree/tree-slots';
 import { toPng } from 'html-to-image';
@@ -13,14 +14,14 @@ const IMAGE_FILE_NAME = 'merry-tree-2026.png';
 
 interface ResultStepProps {
   slots: TreeSlots;
-  onGift: () => void;
   onRedo: () => void;
 }
 
 /** ③ 결과 카드 (꾸미기 완료) */
-export default function ResultStep({ slots, onGift, onRedo }: ResultStepProps) {
+export default function ResultStep({ slots, onRedo }: ResultStepProps) {
   const captureCardRef = useRef<HTMLDivElement>(null);
   const [cardImageUrl, setCardImageUrl] = useState<string | null>(null);
+  const [isGiftSheetOpen, setIsGiftSheetOpen] = useState(false);
 
   // 결과 카드를 이미지로 만들어 두고, 꾹 눌러 저장 / [이미지 저장] 에 사용
   useEffect(() => {
@@ -100,7 +101,11 @@ export default function ResultStep({ slots, onGift, onRedo }: ResultStepProps) {
       </p>
 
       <div className="mt-3.5 flex w-full flex-col gap-2.5">
-        <MerryTreeButton variant="green" block onClick={onGift}>
+        <MerryTreeButton
+          variant="green"
+          block
+          onClick={() => setIsGiftSheetOpen(true)}
+        >
           <svg
             viewBox="0 0 18 18"
             fill="none"
@@ -161,6 +166,12 @@ export default function ResultStep({ slots, onGift, onRedo }: ResultStepProps) {
           <ResultCard slots={slots} className="shadow-none!" />
         </div>
       </div>
+
+      <GiftSheet
+        open={isGiftSheetOpen}
+        slots={slots}
+        onClose={() => setIsGiftSheetOpen(false)}
+      />
     </div>
   );
 }
