@@ -1,0 +1,141 @@
+"use client";
+
+import { OrnamentId } from "@/src/components/merry-tree/data/ornaments";
+import { SLOT_POSITIONS } from "@/src/components/merry-tree/data/slots";
+import DecorateDock from "@/src/components/merry-tree/decorate/decorate-dock";
+import OrnamentSheet from "@/src/components/merry-tree/decorate/ornament-sheet";
+import OrnamentSlot from "@/src/components/merry-tree/decorate/ornament-slot";
+import WishToast from "@/src/components/merry-tree/decorate/wish-toast";
+import Pill from "@/src/components/merry-tree/pill";
+import SparkleBurst from "@/src/components/merry-tree/sparkle-burst";
+import TreeStage from "@/src/components/merry-tree/tree-stage";
+import {
+  getPlacedOrnaments,
+  placeOrnament,
+  removeOrnament,
+  TreeSlots,
+} from "@/src/components/merry-tree/tree-slots";
+import { useEffect, useRef, useState } from "react";
+
+const WISH_TOAST_MS = 2800;
+
+interface DecorateStepProps {
+  slots: TreeSlots;
+  onChangeSlots: (slots: TreeSlots) => void;
+  onComplete: () => void;
+}
+
+/** ② 트리 꾸미기 */
+export default function DecorateStep({
+  slots,
+  onChangeSlots,
+  onComplete,
+}: DecorateStepProps) {
+  // 시트가 닫히는 동안에도 내용이 유지되도록 고른 자리와 열림 여부를 따로 관리
+  const [sheetSlotIndex, setSheetSlotIndex] = useState(0);
+  const [isSheetOpen, setIsSheetOpen] = useState(false);
+
+  const [toast, setToast] = useState<{ open: boolean; id: OrnamentId | null }>(
+    { open: false, id: null },
+  );
+  const toastTimerRef = useRef<number | null>(null);
+
+  const [burst, setBurst] = useState<{ key: number; slotIndex: number } | null>(
+    null,
+  );
+
+  useEffect(() => {
+    return () => {
+      if (toastTimerRef.current) window.clearTimeout(toastTimerRef.current);
+    };
+  }, []);
+
+  const hideToast = () => {
+    if (toastTimerRef.current) window.clearTimeout(toastTimerRef.current);
+    setToast((prev) => ({ ...prev, open: false }));
+  };
+
+  const showToast = (id: OrnamentId) => {
+    if (toastTimerRef.current) window.clearTimeout(toastTimerRef.current);
+    setToast({ open: true, id });
+    toastTimerRef.current = window.setTimeout(hideToast, WISH_TOAST_MS);
+  };
+
+  const handleOpenSheet = (slotIndex: number) => {
+    hideToast();
+    setSheetSlotIndex(slotIndex);
+    setIsSheetOpen(true);
+  };
+
+  const handleSelect = (id: OrnamentId) => {
+    setIsSheetOpen(false);
+    if (slots[sheetSlotIndex]?.id === id) return;
+
+    const nextSlots = placeOrnament(slots, sheetSlotIndex, id);
+    onChangeSlots(nextSlots);
+    // 단 순서(at)는 달 때마다 커지므로 반짝이를 다시 재생하는 key 로 사용
+    setBurst({
+      key: nextSlots[sheetSlotIndex]?.at ?? 0,
+      slotIndex: sheetSlotIndex,
+    });
+    showToast(id);
+  };
+
+  const handleRemove = () => {
+    setIsSheetOpen(false);
+    onChangeSlots(removeOrnament(slots, sheetSlotIndex));
+  };
+
+  const handleComplete = () => {
+    hideToast();
+    onComplete();
+  };
+
+  return (
+    <div className="relative z-10 flex min-h-screen animate-merry-fade-in flex-col items-center">
+      <div className="flex w-full flex-col items-center px-5.5 pt-6.5">
+        <Pill>STEP 1 · 트리 꾸미기</Pill>
+        <h2 className="mt-3 text-center text-[22px] leading-[1.38] font-extrabold tracking-[-0.03em]">
+          빈 자리를 눌러
+          <br />
+          <em className="text-[#D2403A] not-italic">오너먼트</em>를 달아 주세요
+        </h2>
+
+        <TreeStage priority className="mt-3.5 max-w-75">
+          {slots.map((placed, idx) => (
+            <OrnamentSlot
+              key={idx}
+              slotIndex={idx}
+              placed={placed}
+              onClick={() => handleOpenSheet(idx)}
+            />
+          ))}
+          {burst && (
+            <SparkleBurst
+              key={burst.key}
+              x={SLOT_POSITIONS[burst.slotIndex].x}
+              y={SLOT_POSITIONS[burst.slotIndex].y}
+            />
+          )}
+        </TreeStage>
+      </div>
+
+      <div className="min-h-4 flex-1" />
+
+      <DecorateDock
+        placed={getPlacedOrnaments(slots)}
+        onComplete={handleComplete}
+      />
+
+      <WishToast open={toast.open} ornamentId={toast.id} />
+
+      <OrnamentSheet
+        open={isSheetOpen}
+        currentId={slots[sheetSlotIndex]?.id ?? null}
+        onSelect={handleSelect}
+        onRemove={handleRemove}
+        onClose={() => setIsSheetOpen(false)}
+      />
+    </div>
+  );
+}
