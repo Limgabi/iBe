@@ -106,6 +106,23 @@
     }
   }
 
+  /* 받는 사람: 아직 안 연 오너먼트 둘레에 퍼지며 사라지는 금색 링 */
+  --animate-merry-ring: merry-ring 1.5s ease-out infinite;
+
+  @keyframes merry-ring {
+    from {
+      transform: scale(0.75);
+      opacity: 1;
+    }
+    to {
+      transform: scale(1.3);
+      opacity: 0;
+    }
+  }
+
+  /* 받는 사람: 메시지 모달의 큰 오너먼트가 흔들리며 등장 */
+  --animate-merry-pop-swing: merry-swing 1s ease-out;
+
   /* 꾸미기 완료 컨페티 */
   --animate-merry-confetti: merry-confetti 2.4s cubic-bezier(0.3, 0.6, 0.5, 1)
     forwards;

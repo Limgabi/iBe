@@ -26,12 +26,11 @@ export default function Home() {
       <TreeStage lit priority className="mt-3.5 max-w-67.5" />
 
       <p className="mt-5.5 text-center text-[14px] leading-[1.65] text-[#806A5E]">
-        아이비가 만든 오너먼트로 트리를 꾸미면
+        오너먼트로 트리를 꾸미면
         <br />
         오너먼트마다 담긴 <b className="text-[#D2403A]">소원</b>이 하나씩
         열려요.
-        <br />
-        다 꾸민 트리는 친구에게 선물할 수 있어요!
+        <br />다 꾸민 트리는 친구에게 선물할 수 있어요!
       </p>
 
       <Link

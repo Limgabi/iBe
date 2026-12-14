@@ -120,7 +120,7 @@ export const THEME_META_DATA = {
   "merry-tree": {
     title: "iBe - 크리스마스 트리 꾸미기 | Merry Tree",
     description:
-      "아이비가 만든 오너먼트로 트리를 꾸미고\n소원이 담긴 트리를 친구에게 선물해요",
+      "오너먼트로 트리를 꾸미고\n소원이 담긴 트리를 친구에게 선물해요",
     ogImage: "/merry-tree/og-card.png",
     ogImageWidth: 1200,
     ogImageHeight: 630,

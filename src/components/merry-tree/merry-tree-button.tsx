@@ -1,4 +1,4 @@
-import { ButtonHTMLAttributes } from "react";
+import { ComponentProps } from "react";
 
 export type MerryTreeButtonVariant = "primary" | "green" | "ghost" | "kakao";
 
@@ -36,7 +36,7 @@ export function getMerryTreeButtonClassName({
     .join(" ");
 }
 
-interface MerryTreeButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
+interface MerryTreeButtonProps extends ComponentProps<"button"> {
   variant?: MerryTreeButtonVariant;
   block?: boolean;
 }

@@ -1,6 +1,17 @@
-import { TreeSlots } from "@/src/components/merry-tree/tree-slots";
+import { isOrnamentId } from "@/src/components/merry-tree/data/ornaments";
+import { SLOT_COUNT } from "@/src/components/merry-tree/data/slots";
+import {
+  PlacedOrnament,
+  TreeSlots,
+} from "@/src/components/merry-tree/tree-slots";
 import { db } from "@/src/lib/firebase";
-import { collection, doc, serverTimestamp, setDoc } from "firebase/firestore";
+import {
+  collection,
+  doc,
+  getDoc,
+  serverTimestamp,
+  setDoc,
+} from "firebase/firestore";
 
 /** 선물 트리 Firestore 컬렉션 */
 export const MERRY_TREE_COLLECTION = "merry-trees";
@@ -31,6 +42,39 @@ export async function saveGift(giftId: string, gift: MerryTreeGift) {
     ),
     createdAt: serverTimestamp(),
   });
+}
+
+function parseSlot(value: unknown): PlacedOrnament | null | undefined {
+  if (value === null) return null;
+  if (typeof value !== "object") return undefined;
+
+  const { id, at } = value as Record<string, unknown>;
+  if (!isOrnamentId(id) || typeof at !== "number") return undefined;
+  return { id, at };
+}
+
+/** 저장된 문서가 선물 트리 모양인지 확인하고 변환 (아니면 null) */
+function parseGift(data: Record<string, unknown>): MerryTreeGift | null {
+  const { sender, slots } = data;
+  if (typeof sender !== "string" || !sender.trim()) return null;
+  if (!Array.isArray(slots) || slots.length !== SLOT_COUNT) return null;
+
+  const parsedSlots = slots.map(parseSlot);
+  if (parsedSlots.some((slot) => slot === undefined)) return null;
+  if (parsedSlots.every((slot) => slot === null)) return null;
+
+  return { sender, slots: parsedSlots as TreeSlots };
+}
+
+/**
+ * 선물 트리 불러오기
+ * - 문서가 없거나 모양이 잘못됐으면 null
+ * - 네트워크 오류 등은 그대로 throw
+ */
+export async function getGift(giftId: string): Promise<MerryTreeGift | null> {
+  const snapshot = await getDoc(doc(db, MERRY_TREE_COLLECTION, giftId));
+  if (!snapshot.exists()) return null;
+  return parseGift(snapshot.data());
 }
 
 /**
