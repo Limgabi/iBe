@@ -53,13 +53,10 @@ export default function MerryTreeFlow() {
     window.scrollTo({ top: 0 });
   };
 
-  // TODO(#182): 선물 시트 열기
-  const handleGift = () => {};
-
   return (
     <>
       {step === "result" ? (
-        <ResultStep slots={slots} onGift={handleGift} onRedo={handleRedo} />
+        <ResultStep slots={slots} onRedo={handleRedo} />
       ) : (
         <DecorateStep
           slots={slots}
