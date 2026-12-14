@@ -6,7 +6,7 @@ import Link from "next/link";
 export default function Page() {
   return (
     <div className="flex min-h-screen items-center justify-center bg-[#030303]">
-      <main className="flex min-h-screen w-full max-w-97.5 flex-col items-center bg-[#FDFFFC] sm:items-start">
+      <main className="flex min-h-screen w-full sm:max-w-97.5 flex-col items-center bg-[#FDFFFC] sm:items-start">
         <div className="py-15 px-5 w-full flex flex-col gap-8">
           <h1
             className={`${meongiB.className} text-center text-[50px] leading-[180%] tracking-[-0.03em] text-[#8ADCA0] select-none`}

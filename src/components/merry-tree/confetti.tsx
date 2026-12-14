@@ -26,7 +26,7 @@ export function createConfettiPieces(): ConfettiPiece[] {
 export default function Confetti({ pieces }: { pieces: ConfettiPiece[] }) {
   return (
     <div
-      className="pointer-events-none fixed inset-y-0 left-1/2 z-70 w-full max-w-97.5 -translate-x-1/2 overflow-hidden"
+      className="pointer-events-none fixed inset-y-0 left-1/2 z-70 w-full sm:max-w-97.5 -translate-x-1/2 overflow-hidden"
       aria-hidden="true"
     >
       {pieces.map((piece, idx) => (

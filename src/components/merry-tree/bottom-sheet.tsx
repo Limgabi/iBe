@@ -37,7 +37,7 @@ export default function BottomSheet({
         aria-label={title}
         inert={!open}
         className={[
-          "fixed bottom-0 left-1/2 z-61 max-h-[92%] w-full max-w-97.5 -translate-x-1/2 overflow-y-auto rounded-t-[28px] bg-white px-4.5 pt-2.5 pb-5.5",
+          "fixed bottom-0 left-1/2 z-61 max-h-[92%] w-full sm:max-w-97.5 -translate-x-1/2 overflow-y-auto rounded-t-[28px] bg-white px-4.5 pt-2.5 pb-5.5",
           "transition-transform duration-300 ease-[cubic-bezier(0.2,0.8,0.2,1)]",
           open ? "translate-y-0" : "translate-y-[105%]",
         ].join(" ")}

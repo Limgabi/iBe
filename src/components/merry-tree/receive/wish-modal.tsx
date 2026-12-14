@@ -53,7 +53,7 @@ export default function WishModal({
         ].join(" ")}
       />
 
-      <div className="pointer-events-none fixed inset-y-0 left-1/2 z-61 w-full max-w-97.5 -translate-x-1/2">
+      <div className="pointer-events-none fixed inset-y-0 left-1/2 z-61 w-full sm:max-w-97.5 -translate-x-1/2">
         <div
           role="dialog"
           aria-modal="true"

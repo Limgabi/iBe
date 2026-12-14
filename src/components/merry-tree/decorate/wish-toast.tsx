@@ -14,7 +14,7 @@ export default function WishToast({ open, ornamentId }: WishToastProps) {
   const ornament = ornamentId ? ORNAMENTS[ornamentId] : null;
 
   return (
-    <div className="pointer-events-none fixed top-0 left-1/2 z-50 w-full max-w-97.5 -translate-x-1/2 overflow-hidden px-3.5 pt-3.5 pb-8">
+    <div className="pointer-events-none fixed top-0 left-1/2 z-50 w-full sm:max-w-97.5 -translate-x-1/2 overflow-hidden px-3.5 pt-3.5 pb-8">
       <div
         role="status"
         aria-live="polite"
