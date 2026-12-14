@@ -36,5 +36,11 @@ export const THEME_SERVICES: ThemeService[] = [
   {},
   {},
   {},
-  {},
+  {
+    link: "/merry-tree",
+    title: "Merry Tree",
+    description: "크리스마스 트리 꾸미기",
+    bgColor: "#FDEFE4",
+    textColor: "#D2403A",
+  },
 ];
