@@ -53,10 +53,10 @@ export default function Modal({
       <div className="absolute inset-0 modal-backdrop" />
 
       {/** 화면 중앙 정렬을 위한 컨테이너 */}
-      <div className="relative mx-auto flex min-h-screen w-full max-w-97.5 items-center justify-center px-6">
+      <div className="relative mx-auto flex min-h-screen w-full sm:max-w-97.5 items-center justify-center px-6">
         {/** 모달 내부 */}
         <div
-          className={`w-full max-w-97.5 rounded-[20px] bg-[#FFFFFF] py-8 px-5 modal-card flex flex-col ${gapClassName} text-center`}
+          className={`w-full sm:max-w-97.5 rounded-[20px] bg-[#FFFFFF] py-8 px-5 modal-card flex flex-col ${gapClassName} text-center`}
           onClick={(e) => e.stopPropagation()}
         >
           {/** 헤더 (서비스명 + 닫기 버튼) */}
