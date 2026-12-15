@@ -4,6 +4,7 @@ import Modal from "../modal/modal";
 import { THEME_UI } from "@/src/constants/theme";
 import Textarea from "@/src/components/common/textarea/textarea";
 import { useThemeContext } from "@/src/contexts/theme";
+import { useToast } from "@/src/components/common/toast/toast";
 
 interface InquiryModalProps {
   open: boolean;
@@ -11,9 +12,11 @@ interface InquiryModalProps {
 }
 
 const GAS_WEB_APP_URL = process.env.NEXT_PUBLIC_GAS_WEB_APP_URL;
+const SEND_FAIL_MESSAGE = "의견을 보내지 못했어요. 다시 시도해 주세요.";
 
 export default function InquiryModal({ open, onClose }: InquiryModalProps) {
   const { theme } = useThemeContext();
+  const { showToast } = useToast();
 
   const ui = THEME_UI[theme].inquiry;
 
@@ -34,6 +37,7 @@ export default function InquiryModal({ open, onClose }: InquiryModalProps) {
       console.error(
         "환경변수 NEXT_PUBLIC_GAS_WEB_APP_URL이 설정되어 있지 않습니다.",
       );
+      showToast(SEND_FAIL_MESSAGE, 2400);
       return;
     }
 
@@ -54,13 +58,15 @@ export default function InquiryModal({ open, onClose }: InquiryModalProps) {
       const json = await res.json().catch(() => ({}));
       if (!json.ok)
         throw new Error(
-          json.error || "의견 전송에 실패했어요. 잠시 후 다시 시도해주세요.",
+          json.error || "의견 전송에 실패했어요. 잠시 후 다시 시도해 주세요.",
         );
 
       setInquiryText("");
       onClose();
+      showToast("의견이 잘 전달됐어요!", 2000);
     } catch (e) {
       console.error(e);
+      showToast(SEND_FAIL_MESSAGE, 2400);
     } finally {
       setIsSending(false);
     }
