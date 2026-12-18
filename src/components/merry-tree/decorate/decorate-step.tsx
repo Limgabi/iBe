@@ -1,6 +1,5 @@
 "use client";
 
-import { jua, meongiB } from "@/src/app/fonts";
 import { OrnamentId } from "@/src/components/merry-tree/data/ornaments";
 import { SLOT_POSITIONS } from "@/src/components/merry-tree/data/slots";
 import DecorateDock from "@/src/components/merry-tree/decorate/decorate-dock";
@@ -139,7 +138,7 @@ export default function DecorateStep({
           />
         </div>
 
-        {/* 불 켜짐 문구 (멍이체 B 에 한글 글리프가 없어 한글은 Jua 로 표시) */}
+        {/* 불 켜짐 문구 */}
         <div
           aria-live="polite"
           className={[
@@ -149,13 +148,9 @@ export default function DecorateStep({
         >
           {lit && (
             <>
-              <p
-                className="text-[24px] font-normal text-[#1F5A3D]"
-                style={{
-                  fontFamily: `${meongiB.style.fontFamily}, ${jua.style.fontFamily}`,
-                }}
-              >
-                트리에 불이 켜졌어요 ✨
+              <p className="text-[22px] leading-[1.38] font-extrabold tracking-[-0.03em] text-[#36241C]">
+                트리에 <em className="text-[#D2403A] not-italic">불</em>이
+                켜졌어요 ✨
               </p>
               <p className="mt-1 text-[13px] text-[#806A5E]">
                 나의 트리를 확인하는 중…
