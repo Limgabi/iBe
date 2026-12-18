@@ -11,6 +11,36 @@ import { useEffect, useRef, useState } from 'react';
 
 const CAPTURE_WIDTH = 346;
 const IMAGE_FILE_NAME = 'merry-tree-2026.png';
+/** 이미지가 끝내 안 불러와져도 캡처는 진행 */
+const IMAGE_LOAD_TIMEOUT_MS = 5000;
+
+/**
+ * 캡처용 카드 안 이미지를 모두 불러오고 디코딩될 때까지 기다림
+ * - 캡처용 카드는 화면 밖에 있어 지연 로딩(lazy) 이미지가 불러와지지 않음 (특히 iOS WebKit)
+ */
+async function waitForImages(node: HTMLElement) {
+  const images = Array.from(node.querySelectorAll('img'));
+
+  const loadAll = Promise.all(
+    images.map(async (img) => {
+      img.loading = 'eager';
+
+      if (!img.complete) {
+        await new Promise<void>((resolve) => {
+          img.addEventListener('load', () => resolve(), { once: true });
+          img.addEventListener('error', () => resolve(), { once: true });
+        });
+      }
+
+      await img.decode().catch(() => undefined);
+    }),
+  );
+
+  await Promise.race([
+    loadAll,
+    new Promise((resolve) => window.setTimeout(resolve, IMAGE_LOAD_TIMEOUT_MS)),
+  ]);
+}
 
 interface ResultStepProps {
   slots: TreeSlots;
@@ -31,16 +61,22 @@ export default function ResultStep({ slots, onRedo }: ResultStepProps) {
       if (!captureCardRef.current) return;
 
       try {
-        await document.fonts.ready;
-        await new Promise((resolve) => window.setTimeout(resolve, 200));
+        const node = captureCardRef.current;
 
-        const dataUrl = await toPng(captureCardRef.current, {
+        await document.fonts.ready;
+        await waitForImages(node);
+
+        const options = {
           cacheBust: true,
           // next/image 주소(/_next/image?url=...)는 쿼리만 다르기 때문에
           // 쿼리까지 캐시 키에 포함하지 않으면 모든 이미지가 처음 받은 이미지로 바뀜
           includeQueryParams: true,
           pixelRatio: Math.min(window.devicePixelRatio || 1, 2),
-        });
+        };
+
+        // iOS WebKit 은 첫 캡처에서 이미지를 빠뜨리는 경우가 있어, 한 번 그려 두고 다시 캡처
+        await toPng(node, options);
+        const dataUrl = await toPng(node, options);
 
         if (isMounted) setCardImageUrl(dataUrl);
       } catch (error) {
