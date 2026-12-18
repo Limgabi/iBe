@@ -11,35 +11,32 @@ import { useEffect, useRef, useState } from 'react';
 
 const CAPTURE_WIDTH = 346;
 const IMAGE_FILE_NAME = 'merry-tree-2026.png';
-/** 이미지가 끝내 안 불러와져도 캡처는 진행 */
-const IMAGE_LOAD_TIMEOUT_MS = 5000;
+/** 캡처 결과가 더 커지지 않을 때까지 다시 그리는 최대 횟수 */
+const MAX_CAPTURE_ATTEMPTS = 4;
 
 /**
- * 캡처용 카드 안 이미지를 모두 불러오고 디코딩될 때까지 기다림
- * - 캡처용 카드는 화면 밖에 있어 지연 로딩(lazy) 이미지가 불러와지지 않음 (특히 iOS WebKit)
+ * 결과 카드를 PNG 로 캡처
+ * - iOS WebKit 은 처음 몇 번의 캡처에서 이미지를 빠뜨리는 경우가 있어,
+ *   결과(data URL)가 더 커지지 않을 때까지 다시 캡처해 이미지가 모두 그려진 결과를 사용
  */
-async function waitForImages(node: HTMLElement) {
-  const images = Array.from(node.querySelectorAll('img'));
+async function captureCard(node: HTMLElement) {
+  const options = {
+    cacheBust: true,
+    // next/image 주소(/_next/image?url=...)는 쿼리만 다르기 때문에
+    // 쿼리까지 캐시 키에 포함하지 않으면 모든 이미지가 처음 받은 이미지로 바뀜
+    includeQueryParams: true,
+    pixelRatio: Math.min(window.devicePixelRatio || 1, 2),
+  };
 
-  const loadAll = Promise.all(
-    images.map(async (img) => {
-      img.loading = 'eager';
+  let dataUrl = await toPng(node, options);
 
-      if (!img.complete) {
-        await new Promise<void>((resolve) => {
-          img.addEventListener('load', () => resolve(), { once: true });
-          img.addEventListener('error', () => resolve(), { once: true });
-        });
-      }
+  for (let attempt = 1; attempt < MAX_CAPTURE_ATTEMPTS; attempt++) {
+    const next = await toPng(node, options);
+    if (next.length <= dataUrl.length) break;
+    dataUrl = next;
+  }
 
-      await img.decode().catch(() => undefined);
-    }),
-  );
-
-  await Promise.race([
-    loadAll,
-    new Promise((resolve) => window.setTimeout(resolve, IMAGE_LOAD_TIMEOUT_MS)),
-  ]);
+  return dataUrl;
 }
 
 interface ResultStepProps {
@@ -54,6 +51,7 @@ export default function ResultStep({ slots, onRedo }: ResultStepProps) {
   const [isGiftSheetOpen, setIsGiftSheetOpen] = useState(false);
 
   // 결과 카드를 이미지로 만들어 두고, 꾹 눌러 저장 / [이미지 저장] 에 사용
+  // (화면에는 항상 실제 카드를 보여 주고, 이미지는 그 위에 투명하게 겹쳐 꾹 눌러 저장에만 사용)
   useEffect(() => {
     let isMounted = true;
 
@@ -61,22 +59,8 @@ export default function ResultStep({ slots, onRedo }: ResultStepProps) {
       if (!captureCardRef.current) return;
 
       try {
-        const node = captureCardRef.current;
-
         await document.fonts.ready;
-        await waitForImages(node);
-
-        const options = {
-          cacheBust: true,
-          // next/image 주소(/_next/image?url=...)는 쿼리만 다르기 때문에
-          // 쿼리까지 캐시 키에 포함하지 않으면 모든 이미지가 처음 받은 이미지로 바뀜
-          includeQueryParams: true,
-          pixelRatio: Math.min(window.devicePixelRatio || 1, 2),
-        };
-
-        // iOS WebKit 은 첫 캡처에서 이미지를 빠뜨리는 경우가 있어, 한 번 그려 두고 다시 캡처
-        await toPng(node, options);
-        const dataUrl = await toPng(node, options);
+        const dataUrl = await captureCard(captureCardRef.current);
 
         if (isMounted) setCardImageUrl(dataUrl);
       } catch (error) {
@@ -117,19 +101,17 @@ export default function ResultStep({ slots, onRedo }: ResultStepProps) {
           트리가 <em className="text-[#D2403A] not-italic">완성</em>됐어요!
         </h2>
 
-        <div className="mt-3.5 w-full">
-          {cardImageUrl ? (
+        <div className="relative mt-3.5 w-full">
+          <ResultCard slots={slots} />
+          {cardImageUrl && (
             <Image
               src={cardImageUrl}
               alt="나의 2026 Merry Tree 결과 카드"
-              width={CAPTURE_WIDTH * 2}
-              height={CAPTURE_WIDTH * 3}
+              fill
               unoptimized
               draggable={false}
-              className="h-auto w-full rounded-[26px] shadow-[0_18px_40px_rgba(120,60,30,0.16),0_0_0_1px_rgba(238,223,207,0.8)]"
+              className="opacity-0"
             />
-          ) : (
-            <ResultCard slots={slots} />
           )}
         </div>
 
