@@ -39,9 +39,11 @@ export default function DecorateStep({
   const [sheetSlotIndex, setSheetSlotIndex] = useState(0);
   const [isSheetOpen, setIsSheetOpen] = useState(false);
 
-  const [toast, setToast] = useState<{ open: boolean; id: OrnamentId | null }>(
-    { open: false, id: null },
-  );
+  const [toast, setToast] = useState<{
+    open: boolean;
+    id: OrnamentId | null;
+    message: string;
+  }>({ open: false, id: null, message: "" });
   const toastTimerRef = useRef<number | null>(null);
 
   const [burst, setBurst] = useState<{ key: number; slotIndex: number } | null>(
@@ -59,9 +61,9 @@ export default function DecorateStep({
     setToast((prev) => ({ ...prev, open: false }));
   };
 
-  const showToast = (id: OrnamentId) => {
+  const showToast = (id: OrnamentId, message: string) => {
     if (toastTimerRef.current) window.clearTimeout(toastTimerRef.current);
-    setToast({ open: true, id });
+    setToast({ open: true, id, message });
     toastTimerRef.current = window.setTimeout(hideToast, WISH_TOAST_MS);
   };
 
@@ -71,18 +73,19 @@ export default function DecorateStep({
     setIsSheetOpen(true);
   };
 
-  const handleSelect = (id: OrnamentId) => {
+  const handleSubmit = (id: OrnamentId, message: string) => {
     setIsSheetOpen(false);
-    if (slots[sheetSlotIndex]?.id === id) return;
 
-    const nextSlots = placeOrnament(slots, sheetSlotIndex, id);
+    const nextSlots = placeOrnament(slots, sheetSlotIndex, id, message);
+    if (nextSlots === slots) return;
+
     onChangeSlots(nextSlots);
-    // 단 순서(at)는 달 때마다 커지므로 반짝이를 다시 재생하는 key 로 사용
-    setBurst({
-      key: nextSlots[sheetSlotIndex]?.at ?? 0,
+    // 문구만 고쳐도 반짝이가 다시 재생되도록 매번 새 key 사용
+    setBurst((prev) => ({
+      key: (prev?.key ?? 0) + 1,
       slotIndex: sheetSlotIndex,
-    });
-    showToast(id);
+    }));
+    showToast(id, message);
   };
 
   const handleRemove = () => {
@@ -163,12 +166,16 @@ export default function DecorateStep({
       </div>
 
       {/* 배경 눈(z-40)보다 위에 오도록 z-10 영역 밖에 둠 */}
-      <WishToast open={toast.open} ornamentId={toast.id} />
+      <WishToast
+        open={toast.open}
+        ornamentId={toast.id}
+        message={toast.message}
+      />
 
       <OrnamentSheet
         open={isSheetOpen}
-        currentId={slots[sheetSlotIndex]?.id ?? null}
-        onSelect={handleSelect}
+        placed={slots[sheetSlotIndex]}
+        onSubmit={handleSubmit}
         onRemove={handleRemove}
         onClose={() => setIsSheetOpen(false)}
       />

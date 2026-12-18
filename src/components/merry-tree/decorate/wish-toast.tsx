@@ -7,10 +7,16 @@ import OrnamentImage from "@/src/components/merry-tree/ornament-image";
 interface WishToastProps {
   open: boolean;
   ornamentId: OrnamentId | null;
+  /** 사용자가 적은 소원 */
+  message: string;
 }
 
-/** 오너먼트를 달 때마다 화면 위에서 내려오는 소원 메시지 카드 */
-export default function WishToast({ open, ornamentId }: WishToastProps) {
+/** 오너먼트를 달 때마다 화면 위에서 내려오는 소원 카드 */
+export default function WishToast({
+  open,
+  ornamentId,
+  message,
+}: WishToastProps) {
   const ornament = ornamentId ? ORNAMENTS[ornamentId] : null;
 
   return (
@@ -39,8 +45,8 @@ export default function WishToast({ open, ornamentId }: WishToastProps) {
               <p className="text-[12px] font-extrabold text-[#D2403A]">
                 {ornament.name} · {ornament.meaning}의 소원
               </p>
-              <p className="mt-0.5 text-[14.5px] leading-[1.45] font-semibold tracking-[-0.02em]">
-                {ornament.message}
+              <p className="mt-0.5 text-[14.5px] leading-[1.45] font-semibold tracking-[-0.02em] break-keep">
+                {message}
               </p>
             </div>
           </>

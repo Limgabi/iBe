@@ -4,6 +4,8 @@ interface BottomSheetProps {
   open: boolean;
   title: string;
   description?: string;
+  /** 제목·설명을 시트 안 내용에서 직접 그릴 때 (제목은 접근성 이름으로만 사용) */
+  hideHeader?: boolean;
   onClose: () => void;
   children: ReactNode;
 }
@@ -17,6 +19,7 @@ export default function BottomSheet({
   open,
   title,
   description,
+  hideHeader = false,
   onClose,
   children,
 }: BottomSheetProps) {
@@ -43,11 +46,15 @@ export default function BottomSheet({
         ].join(" ")}
       >
         <div className="mx-auto mb-4 h-1 w-10 rounded-full bg-[#E7DDD3]" />
-        <h3 className="mb-1 text-[19px] font-extrabold tracking-[-0.03em]">
-          {title}
-        </h3>
-        {description && (
-          <p className="mb-4 text-[13px] text-[#806A5E]">{description}</p>
+        {!hideHeader && (
+          <>
+            <h3 className="mb-1 text-[19px] font-extrabold tracking-[-0.03em]">
+              {title}
+            </h3>
+            {description && (
+              <p className="mb-4 text-[13px] text-[#806A5E]">{description}</p>
+            )}
+          </>
         )}
 
         {children}
