@@ -1,6 +1,7 @@
 import {
   isOrnamentId,
   ORNAMENTS,
+  WISH_MAX_LENGTH,
 } from "@/src/components/merry-tree/data/ornaments";
 import { SLOT_COUNT } from "@/src/components/merry-tree/data/slots";
 import {
@@ -24,7 +25,7 @@ export const SENDER_MAX_LENGTH = 10;
 
 export interface MerryTreeGift {
   sender: string;
-  /** 슬롯별 오너먼트 id 와 단 순서 (6칸, 빈칸은 null) */
+  /** 슬롯별 오너먼트 id · 단 순서 · 적은 소원 (6칸, 빈칸은 null) */
   slots: TreeSlots;
 }
 
@@ -41,7 +42,7 @@ export async function saveGift(giftId: string, gift: MerryTreeGift) {
   await setDoc(doc(db, MERRY_TREE_COLLECTION, giftId), {
     sender: gift.sender,
     slots: gift.slots.map((slot) =>
-      slot ? { id: slot.id, at: slot.at } : null,
+      slot ? { id: slot.id, at: slot.at, message: slot.message } : null,
     ),
     createdAt: serverTimestamp(),
   });
@@ -54,15 +55,19 @@ function parseSlot(value: unknown): PlacedOrnament | null | undefined {
   const { id, at, message } = value as Record<string, unknown>;
   if (!isOrnamentId(id) || typeof at !== "number") return undefined;
 
-  // 문구 저장은 #201 에서 추가: 문구가 없으면 오너먼트 기본 소원으로 대체
-  return {
-    id,
-    at,
-    message:
-      typeof message === "string" && message.trim()
-        ? message
-        : ORNAMENTS[id].message,
-  };
+  // 소원을 직접 적기 전에 만든 선물: 오너먼트 기본 소원으로 대체
+  if (message === undefined) {
+    return { id, at, message: ORNAMENTS[id].message };
+  }
+
+  if (
+    typeof message !== "string" ||
+    !message.trim() ||
+    message.length > WISH_MAX_LENGTH
+  ) {
+    return undefined;
+  }
+  return { id, at, message };
 }
 
 /** 저장된 문서가 선물 트리 모양인지 확인하고 변환 (아니면 null) */
