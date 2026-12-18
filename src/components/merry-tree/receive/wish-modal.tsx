@@ -10,6 +10,8 @@ interface WishModalProps {
   open: boolean;
   /** 닫히는 동안에도 내용이 유지되도록 마지막으로 연 오너먼트를 계속 받음 */
   ornamentId: OrnamentId | null;
+  /** 보낸 사람이 이 오너먼트에 적은 소원 */
+  message: string;
   /** 열 때마다 큰 오너먼트가 다시 흔들리도록 바뀌는 값 */
   openKey: number;
   sender: string;
@@ -23,6 +25,7 @@ interface WishModalProps {
 export default function WishModal({
   open,
   ornamentId,
+  message,
   openKey,
   sender,
   onClose,
@@ -86,7 +89,7 @@ export default function WishModal({
                   {ornament.name} · {ornament.meaning}의 소원
                 </span>
                 <p className="mt-3.5 mb-1.5 text-[20px] leading-normal font-extrabold tracking-[-0.03em] break-keep">
-                  {ornament.message}
+                  {message}
                 </p>
                 <p className="mb-4.5 text-[12px] text-[#B3A296]">
                   From. {sender}

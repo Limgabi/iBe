@@ -119,6 +119,9 @@ export default function ReceiveStep({ gift }: { gift: MerryTreeGift }) {
         ornamentId={
           modalSlotIndex === null ? null : (slots[modalSlotIndex]?.id ?? null)
         }
+        message={
+          modalSlotIndex === null ? "" : (slots[modalSlotIndex]?.message ?? "")
+        }
         openKey={modalOpenKey}
         sender={sender}
         onClose={handleClose}
