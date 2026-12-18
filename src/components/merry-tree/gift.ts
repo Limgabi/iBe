@@ -1,4 +1,7 @@
-import { isOrnamentId } from "@/src/components/merry-tree/data/ornaments";
+import {
+  isOrnamentId,
+  ORNAMENTS,
+} from "@/src/components/merry-tree/data/ornaments";
 import { SLOT_COUNT } from "@/src/components/merry-tree/data/slots";
 import {
   PlacedOrnament,
@@ -48,9 +51,18 @@ function parseSlot(value: unknown): PlacedOrnament | null | undefined {
   if (value === null) return null;
   if (typeof value !== "object") return undefined;
 
-  const { id, at } = value as Record<string, unknown>;
+  const { id, at, message } = value as Record<string, unknown>;
   if (!isOrnamentId(id) || typeof at !== "number") return undefined;
-  return { id, at };
+
+  // 문구 저장은 #201 에서 추가: 문구가 없으면 오너먼트 기본 소원으로 대체
+  return {
+    id,
+    at,
+    message:
+      typeof message === "string" && message.trim()
+        ? message
+        : ORNAMENTS[id].message,
+  };
 }
 
 /** 저장된 문서가 선물 트리 모양인지 확인하고 변환 (아니면 null) */

@@ -5,6 +5,8 @@ export interface PlacedOrnament {
   id: OrnamentId;
   /** 단 순서 (클수록 나중에 단 것) */
   at: number;
+  /** 사용자가 이 오너먼트에 적은 소원 */
+  message: string;
 }
 
 /** 슬롯별 단 오너먼트 (길이 SLOT_COUNT, 빈 자리는 null) */
@@ -15,20 +17,26 @@ export function createEmptySlots(): TreeSlots {
 }
 
 /**
- * 슬롯에 오너먼트 달기
+ * 슬롯에 오너먼트 달기 (소원 문구 포함)
  * - 빈 자리에 달거나 다른 오너먼트로 바꾸면 단 순서를 지금 시점(가장 마지막)으로 새로 잡음
- * - 같은 오너먼트를 다시 고르면 그대로 유지
+ * - 같은 오너먼트의 문구만 고치면 단 순서는 그대로
  */
 export function placeOrnament(
   slots: TreeSlots,
   slotIndex: number,
   id: OrnamentId,
+  message: string,
 ): TreeSlots {
-  if (slots[slotIndex]?.id === id) return slots;
+  const current = slots[slotIndex];
+  if (current?.id === id && current.message === message) return slots;
 
-  const lastAt = Math.max(0, ...slots.map((slot) => slot?.at ?? 0));
+  const at =
+    current?.id === id
+      ? current.at
+      : Math.max(0, ...slots.map((slot) => slot?.at ?? 0)) + 1;
+
   return slots.map((slot, idx) =>
-    idx === slotIndex ? { id, at: lastAt + 1 } : slot,
+    idx === slotIndex ? { id, at, message } : slot,
   );
 }
 
